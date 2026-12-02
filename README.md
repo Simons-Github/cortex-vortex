@@ -6,11 +6,11 @@ A study app that shows how much of each topic you are forgetting and uses AI exp
 
 **Live demo:** [vortex.berger-labs.com](https://vortex.berger-labs.com). Click **Explore demo** to try it with sample data and no account. The AI features need a sign-in.
 
-<img src="docs/screenshots/dashboard.png" alt="Dashboard with the knowledge vortex" width="100%">
+<img src="docs/screenshots/dashboard.png" alt="Dashboard: the knowledge decay figure crumbling into an ink vortex" width="100%">
 
 ## Features
 
-- Dashboard with an animated 3D vortex that reacts to your overall knowledge decay, plus a daily streak
+- Dashboard where your overall knowledge decay crumbles into an animated ink vortex, plus a daily streak
 - Knowledge Matrix with mastery per topic, search and filters
 - Study room with an explanation chat and an adaptive multiple-choice quiz
 - Custom topics, checked by Gemini before they are created
@@ -19,9 +19,9 @@ A study app that shows how much of each topic you are forgetting and uses AI exp
 - Optional: use your own Gemini API key instead of the shared daily limit
 
 <p>
-  <img src="docs/screenshots/matrix.png" alt="Knowledge Matrix" width="32%">
+  <img src="docs/screenshots/landing.png" alt="Landing page with a headline that dissolves into particles" width="32%">
+  <img src="docs/screenshots/matrix.png" alt="Knowledge Matrix with titles that fade as mastery drops" width="32%">
   <img src="docs/screenshots/study.png" alt="Study room with explanation chat" width="32%">
-  <img src="docs/screenshots/quiz.png" alt="Quiz question" width="32%">
 </p>
 
 ## Tech stack
@@ -29,7 +29,7 @@ A study app that shows how much of each topic you are forgetting and uses AI exp
 | | |
 | --- | --- |
 | Frontend | React 19, TypeScript, TanStack Start, Router and Query, Tailwind CSS 4, shadcn/ui |
-| 3D | three.js with react-three-fiber |
+| Motion | Canvas 2D particle animations, with a static fallback for reduced motion |
 | Backend | TanStack Start server functions on Vercel |
 | Database and auth | Supabase (Postgres, Row Level Security, RPCs) |
 | AI | Google Gemini, called only on the server |

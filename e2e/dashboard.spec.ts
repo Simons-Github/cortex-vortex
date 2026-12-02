@@ -9,9 +9,9 @@ test.describe("Dashboard", () => {
 
   test("shows decay readout, stats, and local-storage badge", async ({ page }) => {
     await expect(page.getByRole("heading", { name: /\d+%/ })).toBeVisible();
-    await expect(page.getByText("Active Topics")).toBeVisible();
-    await expect(page.getByText("Mastery Retained")).toBeVisible();
-    await expect(page.getByText("Next Review")).toBeVisible();
+    await expect(page.getByText(/across \d+ topics/)).toBeVisible();
+    await expect(page.getByText(/You are holding on to \d+%/)).toBeVisible();
+    await expect(page.getByText(/next review is due/)).toBeVisible();
     await expect(page.getByText("Using local storage")).toBeVisible();
     await expect(page.getByText(/Day Streak/)).toBeVisible();
   });

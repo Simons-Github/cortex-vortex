@@ -9,11 +9,7 @@ import { attachTopicPdf } from "@/lib/topic-pdf-client";
 import type { TopicPdfMeta } from "@/lib/supabase";
 
 export function PdfTopicBadge() {
-  return (
-    <span className="rounded-full border border-sky-900/60 bg-sky-950/40 px-2 py-0.5 text-[10px] uppercase tracking-wide text-sky-300/90">
-      PDF
-    </span>
-  );
+  return <span className="border border-spark/50 px-2 py-0.5 text-[11px] text-spark">PDF</span>;
 }
 
 export function TopicPdfCard({
@@ -92,10 +88,10 @@ export function TopicPdfCard({
   };
 
   return (
-    <div className="mt-4 rounded-2xl border border-border bg-card p-4">
+    <div className="mt-6 border-t border-border pt-4">
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div className="min-w-0">
-          <p className="flex items-center gap-1.5 text-xs font-medium uppercase tracking-wide text-muted-foreground">
+          <p className="flex items-center gap-1.5 font-serif text-lg italic text-muted-foreground">
             <FileText className="h-3.5 w-3.5" /> Source PDF
           </p>
           {ready ? (
@@ -128,7 +124,7 @@ export function TopicPdfCard({
               type="button"
               disabled={busy !== null}
               onClick={() => fileRef.current?.click()}
-              className="inline-flex items-center gap-1.5 rounded-lg border border-border px-3 py-1.5 text-xs text-muted-foreground hover:text-foreground disabled:opacity-40"
+              className="btn-line px-3 py-1.5 text-xs"
             >
               {busy === "attach" ? (
                 <Loader2 className="h-3.5 w-3.5 animate-spin" />
@@ -138,10 +134,7 @@ export function TopicPdfCard({
               {ready || failed ? "Replace PDF" : "Attach PDF"}
             </button>
           ) : (
-            <Link
-              to="/settings"
-              className="rounded-lg border border-border px-3 py-1.5 text-xs text-muted-foreground hover:text-foreground"
-            >
+            <Link to="/settings" className="btn-line px-3 py-1.5 text-xs">
               Add API key to attach
             </Link>
           )}
@@ -150,7 +143,7 @@ export function TopicPdfCard({
               type="button"
               disabled={busy !== null}
               onClick={() => void onRemove()}
-              className="inline-flex items-center gap-1.5 rounded-lg border border-border px-3 py-1.5 text-xs text-muted-foreground hover:text-foreground disabled:opacity-40"
+              className="btn-line px-3 py-1.5 text-xs"
             >
               {busy === "remove" ? (
                 <Loader2 className="h-3.5 w-3.5 animate-spin" />

@@ -13,8 +13,7 @@ import {
 import { GoogleIcon } from "@/components/GoogleIcon";
 import { useAuth } from "@/lib/auth";
 
-const inputClass =
-  "w-full rounded-xl border border-border bg-background px-3.5 py-2.5 text-sm text-foreground outline-none placeholder:text-muted-foreground focus:border-zinc-600 disabled:opacity-60";
+const inputClass = "field w-full py-2.5 text-sm";
 
 export function AuthDialog({ trigger }: { trigger?: React.ReactNode }) {
   const { signInWithPassword, signInWithGoogle, signUp } = useAuth();
@@ -103,14 +102,14 @@ export function AuthDialog({ trigger }: { trigger?: React.ReactNode }) {
     >
       <DialogTrigger asChild>
         {trigger ?? (
-          <button className="inline-flex items-center gap-1.5 rounded-full border border-border bg-card px-3.5 py-1.5 text-xs text-foreground transition-colors hover:border-zinc-600">
+          <button className="btn-line whitespace-nowrap px-3.5 py-1.5 text-xs">
             <LogIn className="h-3.5 w-3.5" /> Sign in
           </button>
         )}
       </DialogTrigger>
       <DialogContent className="border-border bg-card sm:max-w-sm">
         <DialogHeader>
-          <DialogTitle className="text-foreground">
+          <DialogTitle className="font-serif text-2xl font-normal text-foreground">
             {mode === "sign-in" ? "Sign in" : "Create an account"}
           </DialogTitle>
           <DialogDescription>
@@ -131,7 +130,7 @@ export function AuthDialog({ trigger }: { trigger?: React.ReactNode }) {
               type="button"
               onClick={() => void continueWithGoogle()}
               disabled={busy}
-              className="inline-flex w-full items-center justify-center gap-2 rounded-xl border border-zinc-300 bg-zinc-100 px-5 py-2.5 text-sm font-medium text-black hover:bg-white disabled:cursor-not-allowed disabled:opacity-50"
+              className="btn-solid w-full px-5 py-2.5 text-sm"
             >
               {oauthLoading ? (
                 <Loader2 className="h-3.5 w-3.5 animate-spin" />
@@ -170,7 +169,7 @@ export function AuthDialog({ trigger }: { trigger?: React.ReactNode }) {
               <button
                 type="submit"
                 disabled={busy}
-                className="inline-flex w-full items-center justify-center gap-2 rounded-xl bg-zinc-200 px-5 py-2.5 text-sm font-medium text-black hover:bg-zinc-100 disabled:cursor-not-allowed disabled:opacity-50"
+                className="btn-line w-full px-5 py-2.5 text-sm font-medium"
               >
                 {loading && <Loader2 className="h-3.5 w-3.5 animate-spin" />}
                 {mode === "sign-in" ? "Sign in" : "Sign up"}
