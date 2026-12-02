@@ -6,7 +6,7 @@ import { useAuth } from "@/lib/auth";
 import { useMasteryStore } from "@/lib/mastery-store";
 
 const gearClassName =
-  "flex h-9 w-9 items-center justify-center rounded-full border border-border bg-card text-muted-foreground transition-colors hover:text-foreground";
+  "flex h-9 w-9 items-center justify-center rounded-full text-muted-foreground transition-colors hover:text-spark";
 
 export function TopNav() {
   const navigate = useNavigate();
@@ -21,16 +21,17 @@ export function TopNav() {
     <header className="sticky top-0 z-30 border-b border-border bg-background/80 backdrop-blur-xl">
       <div className="mx-auto flex h-16 max-w-6xl items-center justify-between px-5">
         <Link to="/dashboard" className="flex items-center gap-2.5">
-          <span className="h-2.5 w-2.5 rounded-full bg-foreground/80" />
-          <span className="text-sm font-medium tracking-[0.18em] uppercase text-foreground">
+          <span className="whitespace-nowrap font-serif text-lg italic leading-none text-foreground sm:text-xl">
             Cortex Vortex
           </span>
         </Link>
 
         <div className="flex items-center gap-3">
-          <div className="flex items-center gap-2 rounded-full border border-border bg-card px-3.5 py-1.5 text-xs text-muted-foreground">
+          <div className="flex items-center gap-2 text-xs text-muted-foreground">
             <Flame className="h-3.5 w-3.5" />
-            <span className="text-foreground">{streakCount} Day Streak</span>
+            <span className="whitespace-nowrap text-foreground">
+              {streakCount} <span className="max-sm:sr-only">Day Streak</span>
+            </span>
           </div>
 
           <span
@@ -39,10 +40,8 @@ export function TopNav() {
                 ? "Mastery and streak are synced to your account."
                 : "Mastery and streak are stored on this device only — sign in to sync."
             }
-            className={`hidden items-center gap-1.5 rounded-full border px-3 py-1.5 text-xs sm:flex ${
-              mode === "synced"
-                ? "border-emerald-900/70 bg-emerald-950/50 text-emerald-400"
-                : "border-border bg-card text-muted-foreground"
+            className={`hidden items-center gap-1.5 text-xs md:flex ${
+              mode === "synced" ? "text-spark" : "text-muted-foreground"
             }`}
           >
             {mode === "synced" ? (
@@ -56,10 +55,10 @@ export function TopNav() {
           {!user && (
             <Link
               to="/"
-              className="inline-flex items-center gap-1.5 rounded-full border border-border bg-card px-3 py-1.5 text-xs text-muted-foreground"
+              className="inline-flex items-center gap-1.5 text-xs text-muted-foreground transition-colors hover:text-foreground"
             >
               <ArrowLeft className="h-3.5 w-3.5" />
-              Exit demo
+              <span className="whitespace-nowrap max-sm:sr-only">Exit demo</span>
             </Link>
           )}
 
@@ -70,7 +69,7 @@ export function TopNav() {
                 toast.info("Signed out — mastery will be tracked locally on this device.");
                 void navigate({ to: "/" });
               }}
-              className="inline-flex items-center gap-1.5 rounded-full border border-border bg-card px-3.5 py-1.5 text-xs text-muted-foreground transition-colors hover:border-zinc-600 hover:text-foreground"
+              className="inline-flex items-center gap-1.5 text-xs text-muted-foreground transition-colors hover:text-foreground"
               title={user.email ?? undefined}
             >
               <LogOut className="h-3.5 w-3.5" /> Sign out

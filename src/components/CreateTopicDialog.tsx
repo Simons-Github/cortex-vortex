@@ -28,8 +28,7 @@ const LEVEL_OPTIONS: { value: CustomTopicLevel; label: string }[] = [
   { value: "advanced", label: "Advanced" },
 ];
 
-const inputClass =
-  "w-full rounded-xl border border-border bg-background px-3.5 py-2.5 text-sm text-foreground outline-none placeholder:text-muted-foreground focus:border-zinc-600 disabled:opacity-60";
+const inputClass = "field w-full py-2.5 text-sm";
 
 type CreatePhase = "creating" | "uploading" | "reading";
 
@@ -191,7 +190,9 @@ export function CreateTopicDialog({ trigger }: { trigger: React.ReactNode }) {
       <DialogTrigger asChild>{trigger}</DialogTrigger>
       <DialogContent className="border-border bg-card sm:max-w-sm">
         <DialogHeader>
-          <DialogTitle className="text-foreground">Create a custom topic</DialogTitle>
+          <DialogTitle className="font-serif text-2xl font-normal text-foreground">
+            Create a custom topic
+          </DialogTitle>
           <DialogDescription>
             {quotaExceeded
               ? "Custom topics use the same daily AI pool as explanations and quizzes."
@@ -221,14 +222,14 @@ export function CreateTopicDialog({ trigger }: { trigger: React.ReactNode }) {
               {titleError && <p className="mt-1.5 text-xs text-destructive">{titleError}</p>}
             </div>
 
-            <div className="inline-flex w-full rounded-xl border border-border bg-background p-1">
+            <div className="inline-flex w-full border border-border bg-background p-1">
               {LEVEL_OPTIONS.map((opt) => (
                 <button
                   key={opt.value}
                   type="button"
                   onClick={() => setLevel(opt.value)}
                   disabled={loading}
-                  className={`flex-1 rounded-lg px-3 py-1.5 text-xs transition-colors ${
+                  className={`flex-1 px-3 py-1.5 text-xs transition-colors ${
                     level === opt.value
                       ? "bg-secondary text-foreground"
                       : "text-muted-foreground hover:text-foreground"
@@ -251,7 +252,7 @@ export function CreateTopicDialog({ trigger }: { trigger: React.ReactNode }) {
                     accept="application/pdf,.pdf"
                     disabled={loading}
                     onChange={(e) => setPdfFile(e.target.files?.[0] ?? null)}
-                    className="mt-1.5 block w-full text-xs text-muted-foreground file:mr-3 file:rounded-lg file:border-0 file:bg-secondary file:px-3 file:py-1.5 file:text-xs file:text-foreground"
+                    className="mt-1.5 block w-full text-xs text-muted-foreground file:mr-3 file:rounded-sm file:border-0 file:bg-secondary file:px-3 file:py-1.5 file:text-xs file:text-foreground"
                   />
                   {pdfFile && <p className="mt-1 text-xs text-muted-foreground">{pdfFile.name}</p>}
                 </div>
@@ -270,7 +271,7 @@ export function CreateTopicDialog({ trigger }: { trigger: React.ReactNode }) {
             <button
               type="submit"
               disabled={!canSubmit}
-              className="inline-flex w-full items-center justify-center gap-2 rounded-xl bg-zinc-200 px-5 py-2.5 text-sm font-medium text-black hover:bg-zinc-100 disabled:cursor-not-allowed disabled:opacity-50"
+              className="btn-solid w-full px-5 py-2.5 text-sm"
             >
               {loading ? (
                 <>

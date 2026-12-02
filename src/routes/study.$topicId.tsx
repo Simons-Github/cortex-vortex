@@ -21,6 +21,7 @@ import { toast } from "sonner";
 import { z } from "zod";
 import { TopNav } from "@/components/TopNav";
 import { LiveMasteryBadge } from "@/components/LiveMasteryBadge";
+import { inkStyle } from "@/lib/ink";
 import { AuthDialog } from "@/components/AuthDialog";
 import { PdfTopicBadge, TopicPdfCard } from "@/components/TopicPdfCard";
 import { useAuth } from "@/lib/auth";
@@ -98,7 +99,7 @@ function SignInOverlay() {
       </p>
       <AuthDialog
         trigger={
-          <button className="inline-flex items-center gap-1.5 rounded-full bg-zinc-200 px-4 py-2 text-xs font-medium text-black transition-colors hover:bg-zinc-100">
+          <button className="btn-solid px-4 py-2 text-xs">
             <LogIn className="h-3.5 w-3.5" /> Sign in
           </button>
         }
@@ -129,10 +130,7 @@ function RequiresByokOverlay() {
       <p className="max-w-xs text-sm text-foreground">
         This topic uses a PDF source, which needs your own Gemini API key.
       </p>
-      <Link
-        to="/settings"
-        className="inline-flex items-center gap-1.5 rounded-full bg-zinc-200 px-4 py-2 text-xs font-medium text-black transition-colors hover:bg-zinc-100"
-      >
+      <Link to="/settings" className="btn-solid px-4 py-2 text-xs">
         Open Settings
       </Link>
     </div>
@@ -151,7 +149,7 @@ function TopicStatusScreen({ children }: { children: React.ReactNode }) {
         >
           <ArrowLeft className="h-3.5 w-3.5" /> Knowledge Matrix
         </Link>
-        <div className="mt-10 flex min-h-[16rem] items-center justify-center rounded-2xl border border-border bg-card p-6 text-sm text-muted-foreground">
+        <div className="mt-10 flex min-h-[16rem] items-center justify-center border-y border-border p-6 font-serif text-2xl italic text-muted-foreground">
           {children}
         </div>
       </main>
@@ -238,6 +236,14 @@ function StudyRoomContent({
   const { getMastery, isLoading } = useMasteryStore();
   const [mastery, setMastery] = useState(() => getMastery(topic));
   const syncedInitialRef = useRef(false);
+  const [reinked, setReinked] = useState(false);
+  const reinkTimer = useRef<number | undefined>(undefined);
+  const reink = () => {
+    window.clearTimeout(reinkTimer.current);
+    setReinked(true);
+    reinkTimer.current = window.setTimeout(() => setReinked(false), 1400);
+  };
+  useEffect(() => () => window.clearTimeout(reinkTimer.current), []);
 
   const geminiStatus = useQuery({
     queryKey: ["gemini-status", session?.access_token ?? null],
@@ -272,23 +278,29 @@ function StudyRoomContent({
           <ArrowLeft className="h-3.5 w-3.5" /> Knowledge Matrix
         </Link>
 
-        <div className="mt-4 flex flex-wrap items-center justify-between gap-3">
+        <div className="mt-6 flex flex-wrap items-end justify-between gap-4">
           <div>
-            <div className="flex items-center gap-2">
-              <h1 className="text-2xl font-light tracking-tight text-foreground">{topic.title}</h1>
+            <div className="flex flex-wrap items-center gap-3">
+              <h1
+                className="ink max-w-3xl font-serif text-4xl leading-[1.05] sm:text-6xl"
+                style={inkStyle(mastery)}
+                data-reinked={reinked}
+              >
+                {topic.title}
+              </h1>
               {source === "custom" && (
-                <span className="rounded-full border border-violet-900/60 bg-violet-950/40 px-2 py-0.5 text-[10px] uppercase tracking-wide text-violet-300/90">
+                <span className="border border-spark/50 px-2 py-0.5 text-[11px] text-spark">
                   Custom
                 </span>
               )}
               {pdf?.status === "ready" && <PdfTopicBadge />}
             </div>
-            <p className="mt-1 text-xs text-muted-foreground">
-              {topic.category} · Last reviewed {topic.lastReviewed}
+            <p className="mt-3 text-sm text-muted-foreground">
+              {topic.category}, last reviewed {topic.lastReviewed}
             </p>
           </div>
-          <div className="flex items-center gap-2">
-            <span className="rounded-full border border-border bg-card px-3 py-1.5 text-xs text-foreground">
+          <div className="flex items-baseline gap-3">
+            <span className="text-sm text-foreground">
               Level: {levelFor(mastery)} — {mastery}%
             </span>
             <LiveMasteryBadge score={mastery} />
@@ -297,17 +309,17 @@ function StudyRoomContent({
 
         {source === "custom" && <TopicPdfCard topicId={topic.id} pdf={pdf} />}
 
-        <div className="mt-6 grid gap-5 lg:grid-cols-[1fr_18rem]">
+        <div className="mt-8 grid gap-10 border-t border-border pt-6 lg:grid-cols-[minmax(0,1fr)_17rem]">
           <div>
-            <div className="inline-flex rounded-xl border border-border bg-card p-1">
+            <div className="flex gap-6 border-b border-border">
               {(["explanation", "quiz"] as const).map((t) => (
                 <button
                   key={t}
                   onClick={() => setTab(t)}
-                  className={`rounded-lg px-5 py-2 text-sm capitalize transition-colors ${
+                  className={`-mb-px border-b pb-2 font-serif text-2xl capitalize transition-colors ${
                     tab === t
-                      ? "bg-secondary text-foreground"
-                      : "text-muted-foreground hover:text-foreground"
+                      ? "border-spark italic text-spark"
+                      : "border-transparent text-muted-foreground hover:text-foreground"
                   }`}
                 >
                   {t}
@@ -315,7 +327,7 @@ function StudyRoomContent({
               ))}
             </div>
 
-            <div className="mt-4">
+            <div className="mt-6">
               {tab === "explanation" ? (
                 <ExplanationTab
                   topic={topic}
@@ -332,33 +344,33 @@ function StudyRoomContent({
                   preloadedFirstQuestionFallback={preloadedFirstQuestionFallback}
                   onReviewExplanation={() => setTab("explanation")}
                   needsByok={needsByok}
+                  onCorrect={reink}
                 />
               )}
             </div>
           </div>
 
-          <aside className="rounded-2xl border border-border bg-card p-5">
-            <h2 className="text-xs uppercase tracking-[0.2em] text-muted-foreground">
-              Recommended Resources
-            </h2>
+          <aside>
+            <h2 className="font-serif text-2xl italic text-spark">Recommended resources</h2>
             <p className="mt-2 text-xs text-muted-foreground">
               Selected for your current gap in {topic.title.toLowerCase()}.
             </p>
-            <ul className="mt-4 space-y-3">
+            <ul className="mt-4 divide-y divide-border border-y border-border">
               {topic.resources.map((r) => (
-                <li
-                  key={r.id}
-                  className="rounded-xl border border-border bg-background p-3 transition-colors hover:border-zinc-700"
-                >
-                  <div className="flex items-center gap-2 text-[11px] uppercase tracking-wide text-muted-foreground">
+                <li key={r.id} className="py-4">
+                  <div className="flex items-center gap-2 text-xs text-muted-foreground">
                     {r.kind === "video" ? (
                       <Play className="h-3 w-3" />
                     ) : (
                       <FileText className="h-3 w-3" />
                     )}
-                    {r.kind} · {r.minutes} min
+                    <span>
+                      <span className="capitalize">{r.kind}</span>, {r.minutes} min
+                    </span>
                   </div>
-                  <p className="mt-1.5 text-sm text-foreground">{r.title}</p>
+                  <p className="mt-1.5 font-serif text-xl leading-snug text-foreground">
+                    {r.title}
+                  </p>
                   <p className="text-xs text-muted-foreground">{r.source}</p>
                 </li>
               ))}
@@ -375,8 +387,8 @@ const MARKDOWN_CLASSNAMES =
   "[&_ol]:pl-5 [&_li]:mb-1 [&_strong]:font-semibold [&_strong]:text-foreground [&_em]:italic " +
   "[&_h1]:mb-2 [&_h1]:text-base [&_h1]:font-medium [&_h1]:text-foreground [&_h2]:mb-2 [&_h2]:text-sm " +
   "[&_h2]:font-medium [&_h2]:text-foreground [&_h3]:mb-1.5 [&_h3]:text-sm [&_h3]:font-medium [&_h3]:text-foreground " +
-  "[&_code]:rounded [&_code]:bg-zinc-800 [&_code]:px-1 [&_code]:py-0.5 [&_code]:text-xs " +
-  "[&_pre]:mb-2 [&_pre]:overflow-x-auto [&_pre]:rounded-lg [&_pre]:bg-zinc-900 [&_pre]:p-3 [&_pre]:text-xs " +
+  "[&_code]:rounded [&_code]:bg-secondary [&_code]:px-1 [&_code]:py-0.5 [&_code]:text-xs " +
+  "[&_pre]:mb-2 [&_pre]:overflow-x-auto [&_pre]:rounded-lg [&_pre]:bg-card [&_pre]:p-3 [&_pre]:text-xs " +
   "[&_a]:underline [&_a]:text-foreground";
 
 function ExplanationTab({
@@ -458,23 +470,19 @@ function ExplanationTab({
   };
 
   return (
-    <div className="rounded-2xl border border-border bg-card p-5">
-      <div className="space-y-4">
+    <div>
+      <div className="space-y-6">
         {turns.map((t) => (
           <div key={t.id} className={t.role === "user" ? "flex justify-end" : "flex gap-3"}>
-            {t.role === "assistant" && (
-              <span className="mt-0.5 flex h-7 w-7 shrink-0 items-center justify-center rounded-full border border-border bg-background">
-                <Sparkles className="h-3.5 w-3.5 text-muted-foreground" />
-              </span>
-            )}
+            {t.role === "assistant" && <Sparkles className="mt-1.5 h-4 w-4 shrink-0 text-spark" />}
             {t.role === "assistant" ? (
               <div
-                className={`max-w-[42rem] rounded-2xl border border-border bg-background px-4 py-3 text-sm leading-relaxed text-zinc-300 ${MARKDOWN_CLASSNAMES}`}
+                className={`min-w-0 max-w-[38rem] text-base leading-relaxed text-foreground ${MARKDOWN_CLASSNAMES}`}
               >
                 <ReactMarkdown>{t.text}</ReactMarkdown>
               </div>
             ) : (
-              <p className="max-w-[42rem] rounded-2xl bg-zinc-800 px-4 py-3 text-sm leading-relaxed text-foreground">
+              <p className="max-w-[30rem] text-right font-serif text-xl italic leading-snug text-spark">
                 {t.text}
               </p>
             )}
@@ -483,10 +491,8 @@ function ExplanationTab({
 
         {loading && (
           <div className="flex gap-3">
-            <span className="mt-0.5 flex h-7 w-7 shrink-0 items-center justify-center rounded-full border border-border bg-background">
-              <Sparkles className="h-3.5 w-3.5 text-muted-foreground" />
-            </span>
-            <div className="flex items-center gap-2 rounded-2xl border border-border bg-background px-4 py-3 text-sm text-muted-foreground">
+            <Sparkles className="mt-1 h-4 w-4 shrink-0 text-spark" />
+            <div className="flex items-center gap-2 text-sm text-muted-foreground">
               <Loader2 className="h-3.5 w-3.5 animate-spin" />
               Thinking…
             </div>
@@ -494,7 +500,7 @@ function ExplanationTab({
         )}
       </div>
 
-      <div className="relative mt-6">
+      <div className="relative mt-8 min-h-44 border-t border-border pt-5">
         <div
           className={
             isAuthed && !quotaExceeded && !needsByok
@@ -509,7 +515,7 @@ function ExplanationTab({
                 onClick={() => send(p.label, p.variant)}
                 disabled={loading || !isAuthed || quotaExceeded || needsByok}
                 tabIndex={isAuthed && !quotaExceeded && !needsByok ? undefined : -1}
-                className="rounded-full border border-border px-3.5 py-1.5 text-xs text-muted-foreground transition-colors hover:border-zinc-600 hover:text-foreground disabled:cursor-not-allowed disabled:opacity-40"
+                className="btn-line px-3.5 py-1.5 text-xs"
               >
                 {p.label}
               </button>
@@ -529,13 +535,13 @@ function ExplanationTab({
               disabled={loading || !isAuthed || quotaExceeded || needsByok}
               tabIndex={isAuthed && !quotaExceeded && !needsByok ? undefined : -1}
               placeholder="Ask about this topic"
-              className="flex-1 rounded-xl border border-border bg-background px-3.5 py-2.5 text-sm text-foreground outline-none placeholder:text-muted-foreground focus:border-zinc-600 disabled:opacity-60"
+              className="field min-w-0 flex-1 py-2.5 text-sm"
             />
             <button
               type="submit"
               disabled={loading || !isAuthed || quotaExceeded || needsByok || !draft.trim()}
               tabIndex={isAuthed && !quotaExceeded && !needsByok ? undefined : -1}
-              className="inline-flex items-center gap-2 rounded-xl bg-zinc-200 px-5 py-2.5 text-sm font-medium text-black hover:bg-zinc-100 disabled:cursor-not-allowed disabled:opacity-50"
+              className="btn-solid px-5 py-2.5 text-sm"
             >
               {loading && <Loader2 className="h-3.5 w-3.5 animate-spin" />}
               Send
@@ -612,11 +618,11 @@ function QuizRecap({
   );
 
   return (
-    <div className="rounded-2xl border border-border bg-[#121212] p-6">
-      <p className="text-xs uppercase tracking-[0.2em] text-muted-foreground">
+    <div>
+      <p className="text-sm text-muted-foreground">
         {hasRetries ? "Visit so far" : "Round complete"}
       </p>
-      <h2 className="mt-2 text-2xl font-light tracking-tight text-foreground">
+      <h2 className="mt-2 font-serif text-5xl text-foreground">
         {correctCount} / {questions.length} correct
       </h2>
       <p
@@ -639,8 +645,8 @@ function QuizRecap({
       ) : (
         <ul className="mt-5 space-y-3">
           {missed.map(({ q, i, picked }) => (
-            <li key={i} className="rounded-xl border border-border bg-background p-4">
-              <p className="text-sm text-foreground">{q.question}</p>
+            <li key={i} className="border-t border-border pt-4">
+              <p className="font-serif text-xl text-foreground">{q.question}</p>
               <p className="mt-2 flex items-start gap-1.5 text-xs text-destructive">
                 <X className="mt-0.5 h-3.5 w-3.5 shrink-0" />
                 <span>You chose {q.options[picked]}</span>
@@ -659,7 +665,7 @@ function QuizRecap({
           type="button"
           onClick={onStudy}
           disabled={loading}
-          className="inline-flex items-center justify-center gap-1.5 rounded-lg border border-border px-4 py-2 text-sm text-muted-foreground transition-colors hover:text-foreground disabled:opacity-40"
+          className="btn-line px-4 py-2 text-sm"
         >
           Review in explanation
         </button>
@@ -668,7 +674,7 @@ function QuizRecap({
             type="button"
             onClick={onRetryMissed}
             disabled={loading}
-            className="inline-flex items-center justify-center gap-1.5 rounded-lg border border-border px-4 py-2 text-sm text-foreground transition-colors hover:bg-secondary disabled:opacity-40"
+            className="btn-line px-4 py-2 text-sm"
           >
             <Repeat2 className="h-4 w-4" />
             Retry missed
@@ -678,7 +684,7 @@ function QuizRecap({
           type="button"
           onClick={onAgain}
           disabled={loading || quotaExceeded}
-          className="inline-flex items-center justify-center gap-1.5 rounded-lg border border-border bg-secondary px-4 py-2 text-sm text-foreground transition-colors hover:bg-zinc-800 disabled:opacity-40"
+          className="btn-solid px-4 py-2 text-sm"
         >
           {loading ? (
             <Loader2 className="h-4 w-4 animate-spin" />
@@ -703,6 +709,7 @@ function QuizTab({
   preloadedFirstQuestionFallback,
   onReviewExplanation,
   needsByok,
+  onCorrect,
 }: {
   topic: Topic;
   mastery: number;
@@ -711,6 +718,7 @@ function QuizTab({
   preloadedFirstQuestionFallback?: boolean | undefined;
   onReviewExplanation: () => void;
   needsByok: boolean;
+  onCorrect: () => void;
 }) {
   const { user, session } = useAuth();
   const isAuthed = Boolean(user);
@@ -847,6 +855,7 @@ function QuizTab({
     if (answered || !q) return;
     setAnswers((a) => ({ ...a, [index]: i }));
     const isCorrect = i === q.correctOptionIndex;
+    if (isCorrect) onCorrect();
     const previous = mastery;
     const predicted = quizMasteryDelta(isCorrect, previous);
     gainsRef.current[index] = predicted;
@@ -881,21 +890,21 @@ function QuizTab({
 
   if (!isAuthed) {
     return (
-      <div className="relative rounded-2xl border border-border bg-[#121212] p-6">
+      <div className="relative min-h-80">
         <div className="pointer-events-none select-none opacity-40">
           <div className="flex items-center justify-between text-xs text-muted-foreground">
             <span>Question 1 of {QUIZ_SESSION_SIZE}</span>
             <span>{formatMasteryDelta(gain)} Mastery this round</span>
           </div>
-          <h2 className="mt-4 text-lg font-light leading-snug text-foreground">
+          <h2 className="mt-4 font-serif text-2xl leading-snug text-foreground sm:text-3xl">
             A quiz question tailored to your mastery level will appear here.
           </h2>
-          <div className="mt-5 space-y-2.5">
+          <div className="mt-5 border-t border-border">
             {["Option A", "Option B", "Option C", "Option D"].map((label) => (
               <div
                 key={label}
                 tabIndex={-1}
-                className="flex w-full items-center justify-between rounded-xl border border-border bg-background px-4 py-3 text-left text-sm text-foreground"
+                className="flex w-full items-center justify-between border-b border-border py-3 text-left font-serif text-xl text-foreground"
               >
                 <span>{label}</span>
               </div>
@@ -910,7 +919,7 @@ function QuizTab({
 
   if ((quotaExceeded || needsByok) && questions.length === 0) {
     return (
-      <div className="relative rounded-2xl border border-border bg-[#121212] p-6">
+      <div className="relative min-h-80">
         <div className="pointer-events-none select-none opacity-40">
           <div className="flex items-center justify-between text-xs text-muted-foreground">
             <span>Question 1 of {QUIZ_SESSION_SIZE}</span>
@@ -918,17 +927,17 @@ function QuizTab({
               {formatMasteryDelta(gain)} Mastery this round
             </span>
           </div>
-          <h2 className="mt-4 text-lg font-light leading-snug text-foreground">
+          <h2 className="mt-4 font-serif text-2xl leading-snug text-foreground sm:text-3xl">
             {needsByok
               ? "This PDF topic needs your own Gemini API key."
               : "You've used up today's AI quota."}
           </h2>
-          <div className="mt-5 space-y-2.5">
+          <div className="mt-5 border-t border-border">
             {["Option A", "Option B", "Option C", "Option D"].map((label) => (
               <div
                 key={label}
                 tabIndex={-1}
-                className="flex w-full items-center justify-between rounded-xl border border-border bg-background px-4 py-3 text-left text-sm text-foreground"
+                className="flex w-full items-center justify-between border-b border-border py-3 text-left font-serif text-xl text-foreground"
               >
                 <span>{label}</span>
               </div>
@@ -960,7 +969,7 @@ function QuizTab({
 
   if (!q) {
     return (
-      <div className="flex min-h-[16rem] flex-col items-center justify-center gap-3 rounded-2xl border border-border bg-[#121212] p-6 text-center">
+      <div className="flex min-h-[16rem] flex-col items-center justify-center gap-3 border-y border-border p-6 text-center">
         {loading ? (
           <div className="flex items-center gap-2 text-sm text-muted-foreground">
             <Loader2 className="h-4 w-4 animate-spin" />
@@ -973,7 +982,7 @@ function QuizTab({
               type="button"
               onClick={() => loadQuestions([], "fill")}
               disabled={quotaExceeded}
-              className="inline-flex items-center gap-1.5 rounded-lg border border-border px-4 py-2 text-sm text-muted-foreground transition-colors hover:text-foreground disabled:opacity-40"
+              className="btn-line px-4 py-2 text-sm"
             >
               Try again
             </button>
@@ -984,7 +993,7 @@ function QuizTab({
   }
 
   return (
-    <div className="rounded-2xl border border-border bg-[#121212] p-6">
+    <div>
       <div className="flex items-center justify-between text-xs text-muted-foreground">
         <span>
           Question {index + 1} of {expectingMore ? QUIZ_SESSION_SIZE : questions.length}
@@ -1005,33 +1014,35 @@ function QuizTab({
         <p className="mt-2 text-xs text-muted-foreground">First question used a fallback prompt.</p>
       )}
 
-      <h2 className="mt-4 text-lg font-light leading-snug text-foreground">{q.question}</h2>
+      <h2 className="mt-4 font-serif text-2xl leading-snug text-foreground sm:text-3xl">
+        {q.question}
+      </h2>
 
-      <div className="mt-5 space-y-2.5">
+      <div className="mt-5 border-t border-border">
         {q.options.map((o, i) => {
           const isPicked = selected === i;
           const isRight = i === q.correctOptionIndex;
           const state = !answered
-            ? "border-border hover:border-zinc-600"
+            ? "border-border hover:border-spark hover:pl-4 hover:text-spark"
             : isRight
-              ? "border-zinc-400 bg-zinc-900"
+              ? "border-spark pl-4 text-spark"
               : isPicked
-                ? "border-destructive/60"
-                : "border-border opacity-50";
+                ? "border-destructive text-destructive"
+                : "border-border opacity-45";
           return (
             <button
               key={`${index}-${i}`}
               type="button"
               onClick={() => choose(i)}
               disabled={answered}
-              className={`flex w-full items-center justify-between rounded-xl border bg-background px-4 py-3 text-left text-sm text-foreground transition-colors ${state}`}
+              className={`flex w-full items-center justify-between gap-4 border-b py-3 text-left font-serif text-xl text-foreground transition-all duration-300 ${state}`}
             >
               <span>{o}</span>
               {answered && isRight && (
-                <span className="text-xs text-muted-foreground">correct</span>
+                <span className="font-sans text-xs text-muted-foreground">correct</span>
               )}
               {answered && isPicked && !isRight && (
-                <span className="text-xs text-destructive">your answer</span>
+                <span className="font-sans text-xs text-destructive">your answer</span>
               )}
             </button>
           );
@@ -1039,7 +1050,7 @@ function QuizTab({
       </div>
 
       {answered && (
-        <div className="mt-5 rounded-xl border border-border bg-background p-4">
+        <div className="mt-5">
           <p className="text-sm font-medium text-foreground">
             {correct
               ? `Correct · ${formatMasteryDelta(questionGain)} mastery`
@@ -1054,7 +1065,7 @@ function QuizTab({
           type="button"
           onClick={() => setIndex((i) => Math.max(0, i - 1))}
           disabled={index === 0}
-          className="inline-flex items-center gap-1.5 rounded-lg border border-border px-4 py-2 text-sm text-muted-foreground transition-colors hover:text-foreground disabled:opacity-40"
+          className="btn-line px-4 py-2 text-sm"
         >
           <ChevronLeft className="h-4 w-4" /> Previous
         </button>
@@ -1068,7 +1079,7 @@ function QuizTab({
             setIndex((i) => i + 1);
           }}
           disabled={!answered || (isLastLoaded && expectingMore)}
-          className="inline-flex items-center gap-1.5 rounded-lg border border-border bg-secondary px-4 py-2 text-sm text-foreground transition-colors hover:bg-zinc-800 disabled:opacity-40"
+          className="btn-solid px-4 py-2 text-sm"
         >
           {isLastLoaded && expectingMore ? (
             <Loader2 className="h-4 w-4 animate-spin" />

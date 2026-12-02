@@ -1,9 +1,6 @@
-import { useMemo, useRef } from "react";
+import { useMemo } from "react";
 import { createFileRoute, Link } from "@tanstack/react-router";
-import { DecayText } from "@/components/DecayText";
-import { Vortex } from "@/components/Vortex";
-import { VortexAtmosphere } from "@/components/VortexAtmosphere";
-import { VortexParticles } from "@/components/VortexParticles";
+import { DecayVortex } from "@/components/DecayVortex";
 import { TopNav } from "@/components/TopNav";
 import { dashboardStats, topics } from "@/lib/mock-data";
 import { liveDashboardStats, useMasteryStore } from "@/lib/mastery-store";
@@ -29,8 +26,6 @@ export const Route = createFileRoute("/dashboard")({
 
 function Dashboard() {
   const { getMastery, isLoading, isPureDemo } = useMasteryStore();
-  const vortexRef = useRef<HTMLDivElement>(null);
-  const decayTextRef = useRef<HTMLElement>(null);
   const stats = useMemo(() => {
     // Pure first-visit demo: polished mock aggregates (never persisted).
     // Synced / local-with-history: live aggregates via the same getMastery path.
@@ -48,77 +43,72 @@ function Dashboard() {
   const nextTopicId = stats.nextTopicId;
 
   return (
-    <div className="relative min-h-screen bg-background">
-      <VortexAtmosphere vortexRef={vortexRef} />
+    <div className="min-h-screen bg-background">
       <TopNav />
 
-      <main className="relative z-10 mx-auto flex max-w-6xl flex-col items-center px-5 pb-16 pt-10">
-        {/* Soft edge fade is on Vortex (.vortex-card), not this wrapper, so the
-            decay label and the quiz buttons below stay unmasked and sharp. */}
-        <div className="relative isolate flex w-full flex-col items-center">
-          <Vortex ref={vortexRef} />
+      <main className="mx-auto flex max-w-6xl flex-col items-center px-5 pb-16 pt-8">
+        <DecayVortex decay={stats.decay} loading={isLoading} />
+        <p className="mt-1 font-serif text-2xl italic text-spark">Knowledge Decay</p>
 
-          <div className="pointer-events-none absolute inset-x-0 bottom-[6%] z-[2] flex flex-col items-center">
-            <DecayText
-              ref={decayTextRef}
-              decay={stats.decay}
-              loading={isLoading}
-              className="text-[3.25rem] font-light leading-none tracking-tighter text-foreground sm:text-[4.75rem]"
-              style={{ textShadow: "0 2px 28px oklch(0 0 0 / 0.82)" }}
-            />
-            <p className="mt-1 text-xs uppercase tracking-[0.35em] text-muted-foreground">
-              Knowledge Decay
-            </p>
-          </div>
-
-          <VortexParticles
-            decay={stats.decay}
-            spawnOriginRef={decayTextRef}
-            vortexRef={vortexRef}
-          />
-        </div>
-
-        <div className="mt-10 flex flex-col gap-3 sm:flex-row">
+        <div className="mt-8 flex flex-col gap-4 sm:flex-row">
           {nextTopicId ? (
             <Link
               to="/study/$topicId"
               params={{ topicId: nextTopicId }}
               search={{ tab: "quiz" }}
-              className="rounded-xl border border-zinc-700 bg-zinc-200 px-8 py-3 text-sm font-medium text-black transition-colors hover:bg-zinc-100"
+              className="btn-solid px-9 py-3.5 text-sm"
             >
               Start Quiz
             </Link>
           ) : (
-            <Link
-              to="/matrix"
-              className="rounded-xl border border-zinc-700 bg-zinc-200 px-8 py-3 text-sm font-medium text-black transition-colors hover:bg-zinc-100"
-            >
+            <Link to="/matrix" className="btn-solid px-9 py-3.5 text-sm">
               Start Quiz
             </Link>
           )}
-          <Link
-            to="/matrix"
-            className="rounded-xl border border-border bg-card px-8 py-3 text-sm font-medium text-foreground transition-colors hover:bg-secondary"
-          >
+          <Link to="/matrix" className="btn-line px-9 py-3.5 text-sm">
             Knowledge Matrix
           </Link>
         </div>
 
-        <div className="mt-16 grid w-full max-w-3xl grid-cols-1 divide-y divide-border rounded-2xl border border-border bg-card sm:grid-cols-3 sm:divide-x sm:divide-y-0">
-          <Stat label="Active Topics" value={isLoading ? "—" : String(stats.activeTopics)} />
-          <Stat label="Mastery Retained" value={isLoading ? "—" : `${stats.masteryRetained}%`} />
-          <Stat label="Next Review" value={isLoading ? "—" : stats.nextReview} />
-        </div>
+        <p className="mt-10 w-full max-w-4xl border-t border-border pt-9 text-center font-serif text-2xl leading-relaxed text-foreground">
+          You are holding on to <Figure>{isLoading ? "—" : `${stats.masteryRetained}%`}</Figure>{" "}
+          across{" "}
+          <Figure>
+            {isLoading ? "—" : stats.activeTopics} {stats.activeTopics === 1 ? "topic" : "topics"}
+          </Figure>
+          . <NextReview value={isLoading ? null : stats.nextReview} />
+        </p>
       </main>
     </div>
   );
 }
 
-function Stat({ label, value }: { label: string; value: string }) {
+/** `value` is "Due now", "No reviews yet" or a duration such as "14h". */
+function NextReview({ value }: { value: string | null }) {
+  if (value === null) {
+    return (
+      <>
+        The next review is due <Figure>—</Figure>.
+      </>
+    );
+  }
+  if (value === "Due now") {
+    return (
+      <>
+        The next review is due <Figure>now</Figure>.
+      </>
+    );
+  }
+  if (value === "No reviews yet") {
+    return <>Take a quiz to schedule your first review.</>;
+  }
   return (
-    <div className="flex flex-col items-center gap-1 px-6 py-6">
-      <span className="text-2xl font-light text-foreground">{value}</span>
-      <span className="text-[11px] uppercase tracking-[0.2em] text-muted-foreground">{label}</span>
-    </div>
+    <>
+      The next review is due in <Figure>{value}</Figure>.
+    </>
   );
+}
+
+function Figure({ children }: { children: React.ReactNode }) {
+  return <em className="text-spark">{children}</em>;
 }
